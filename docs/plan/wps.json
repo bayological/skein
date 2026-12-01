@@ -567,6 +567,96 @@
       "brief": "docs/plan/briefs/SK-22.md",
       "notes": "All three defects were observed live on 6 Nov 2026 in onchain-strat-analysis, which vendors 0.2.0: a codex sandbox that died before reading a file overwrote two substantive reviews with an empty DO NOT MERGE, and that marker would have satisfied skein merge. money is false because the task touches no ledger or credential, but it changes the control that protects every money task, so the coordinator reviews it cross-model before merge regardless. commands/doctor.sh is deliberately NOT owned here: SK-20 owns it and is unmerged, so the doctor-side report of an unusable review sandbox belongs to SK-20 or a follow-up.",
       "done": true
+    },
+    {
+      "id": "SK-23",
+      "title": "Standalone gate: a GitHub Action that judges any pull request",
+      "type": "feat",
+      "slug": "standalone-gate-action",
+      "deps": [
+        "SK-00",
+        "SK-18"
+      ],
+      "owned": [
+        "lib/gate.mjs",
+        "action.yml",
+        "tests/standalone.test.mjs"
+      ],
+      "accept": [
+        "node --test tests/standalone.test.mjs",
+        "bash docs/plan/accept/SK-23.sh"
+      ],
+      "money": false,
+      "pii": false,
+      "brief": "docs/plan/briefs/SK-23.md",
+      "notes": "Foundation for SK-24, SK-25 and SK-26: the gate judging a pull request in a repository that never ran skein init. Owns no path SK-20 owns, so the two can run together. money is false, but the task changes the gate that judges every task, so the coordinator reviews it cross-model before merge regardless, as with SK-22. After merge the coordinator runs skein upgrade to refresh scripts/skein/ and adds tests/standalone.test.mjs to monotonic in .skein/config.json. The self-test job in .github/workflows, the release tag and the docs task wait for SK-26."
+    },
+    {
+      "id": "SK-24",
+      "title": "Standalone contract: judge a pull request against a contract on the base ref",
+      "type": "feat",
+      "slug": "standalone-contract",
+      "deps": [
+        "SK-23"
+      ],
+      "owned": [
+        "lib/gate.mjs",
+        "lib/contract.mjs",
+        "lib/oracle.mjs",
+        "lib/mutation.mjs",
+        "action.yml",
+        "tests/contract.test.mjs"
+      ],
+      "accept": [
+        "node --test tests/contract.test.mjs",
+        "bash docs/plan/accept/SK-24.sh"
+      ],
+      "money": false,
+      "pii": false,
+      "brief": "docs/plan/briefs/SK-24.md",
+      "notes": "The format is docs/adr/0002-standalone-contract.md, accepted when this merges. Shares lib/gate.mjs and action.yml with SK-23, hence the deps edge. It creates lib/oracle.mjs and lib/mutation.mjs as stubs behind a fixed interface so that SK-25 and SK-26 own one file each and can run together. Cross-model review before merge, as for SK-23. After merge: skein upgrade, and tests/contract.test.mjs into monotonic."
+    },
+    {
+      "id": "SK-25",
+      "title": "Protected oracle: run the base ref's tests against the pull request's code",
+      "type": "feat",
+      "slug": "protected-oracle",
+      "deps": [
+        "SK-24"
+      ],
+      "owned": [
+        "lib/oracle.mjs",
+        "tests/oracle.test.mjs"
+      ],
+      "accept": [
+        "node --test tests/oracle.test.mjs",
+        "bash docs/plan/accept/SK-25.sh"
+      ],
+      "money": false,
+      "pii": false,
+      "brief": "docs/plan/briefs/SK-25.md",
+      "notes": "Disjoint from SK-26, so the two run together once SK-24 has merged. It writes to the working tree and must put it back: the coordinator checks the restore paths by hand in review. Cross-model review before merge. After merge: skein upgrade, and tests/oracle.test.mjs into monotonic."
+    },
+    {
+      "id": "SK-26",
+      "title": "Mutation check: the new tests must fail when the new code is broken",
+      "type": "feat",
+      "slug": "diff-mutation",
+      "deps": [
+        "SK-24"
+      ],
+      "owned": [
+        "lib/mutation.mjs",
+        "tests/mutation.test.mjs"
+      ],
+      "accept": [
+        "node --test tests/mutation.test.mjs",
+        "bash docs/plan/accept/SK-26.sh"
+      ],
+      "money": false,
+      "pii": false,
+      "brief": "docs/plan/briefs/SK-26.md",
+      "notes": "Disjoint from SK-25. Text-level operators on added lines only, on purpose: no parser, no dependency. Cross-model review before merge. After this and SK-25 merge the coordinator: runs skein upgrade, adds tests/mutation.test.mjs to monotonic, adds a job to .github/workflows/skein-gate.yml that runs the action on this repo with uses: ./, tags a release, and briefs the docs task (FACTS citations, AGENTS.md rule 17, README, limitations: fetch-depth, never pull_request_target, the workflow file itself is not protected). Not briefed yet: a skill that drafts a contract from an issue, and running oracle and mutation for plan tasks."
     }
   ]
 }
